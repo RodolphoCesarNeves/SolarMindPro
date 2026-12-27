@@ -119,11 +119,11 @@ APK esperado: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Estado atual e próximos marcos
 
-Esta branch adiciona entidades/DAO/Database Room, preferências DataStore, workflow CI e correções iniciais de integração. A persistência foi estruturada, mas ainda é necessário ligar o DAO ao repositório de produção e concluir a seleção dinâmica Demo/Real.
+A branch atual adiciona entidades/DAO/Database Room, preferências DataStore e o `RoomSolarRepository`, que persiste o snapshot e o histórico mensal demonstrativo e restaura esses dados por Flow. O repositório Room está conectado ao binding Hilt e inicializa o banco com dados demonstrativos quando ainda não existe snapshot. A fonte Huawei real ainda não está conectada: o refresh atual grava a amostra demonstrativa, portanto o selo de modo real não representa uma sessão autenticada.
 
 Pendências antes de produção:
-- completar repositório Room + remoto e sincronização offline;
-- persistir e aplicar tema e modo demo na interface;
+- implementar repositório remoto Huawei e sincronização offline com política de atualização/expiração;
+- conectar a alternância Demo/Real a uma fonte real autenticada, sem apresentar dados demonstrativos como telemetria real;
 - formulário real de fatura/tarifas e memória de cálculo detalhada;
 - gráficos donut, barras agrupadas, tooltips e banco de créditos;
 - integração Huawei autenticada e validada no tenant real;

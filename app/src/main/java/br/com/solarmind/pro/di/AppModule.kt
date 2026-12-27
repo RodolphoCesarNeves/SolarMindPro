@@ -1,5 +1,5 @@
 package br.com.solarmind.pro.di
-import br.com.solarmind.pro.data.repository.FakeSolarRepository
+import br.com.solarmind.pro.data.repository.RoomSolarRepository
 import br.com.solarmind.pro.data.repository.SolarRepository
 import br.com.solarmind.pro.data.remote.*
 import br.com.solarmind.pro.domain.usecase.EnergyBillingCalculatorUseCase
@@ -16,7 +16,7 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryBindings {
- @Binds @Singleton abstract fun bindSolarRepository(fake:FakeSolarRepository):SolarRepository
+ @Binds @Singleton abstract fun bindSolarRepository(repository:RoomSolarRepository):SolarRepository
 }
 @Module
 @InstallIn(SingletonComponent::class)

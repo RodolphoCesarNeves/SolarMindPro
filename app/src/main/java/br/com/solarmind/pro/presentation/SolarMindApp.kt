@@ -68,7 +68,7 @@ private fun DashboardScreen(data:SolarSnapshot?,demo:Boolean,modifier:Modifier=M
  LazyColumn(modifier.fillMaxSize().padding(horizontal=18.dp),verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(top=22.dp,bottom=24.dp)){
   item{Row(verticalAlignment=Alignment.CenterVertically){
    Column(Modifier.weight(1f)){Text("SolarMind Pro",fontSize=27.sp,fontWeight=FontWeight.Bold);Text(data?.stationName ?: "Carregando usina...",color=Muted)}
-   AssistChip(onClick={},label={Text(if(demo)"DEMONSTRAÇÃO" else "MODO REAL")},leadingIcon={Icon(Icons.Default.Bolt,null)})
+   AssistChip(onClick={},label={Text("DADOS DEMONSTRATIVOS")},leadingIcon={Icon(Icons.Default.Bolt,null)})
   }}
   item{Card(shape=RoundedCornerShape(24.dp)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
    Text(if(data?.online==true)"● ONLINE" else "● OFFLINE",color=if(data?.online==true)SolarGreen else SolarCoral)
@@ -146,7 +146,7 @@ private fun DashboardScreen(data:SolarSnapshot?,demo:Boolean,modifier:Modifier=M
   OutlinedTextField(value=username,onValueChange={username=it},label={Text("Usuário Northbound")},modifier=Modifier.fillMaxWidth(),singleLine=true)
   OutlinedTextField(value=systemCode,onValueChange={systemCode=it},label={Text("SystemCode / senha de API")},modifier=Modifier.fillMaxWidth(),singleLine=true)
   Text("Não salve credenciais no Git. O fluxo de autenticação segura e teste real de conexão ainda não está habilitado nesta versão.",color=Muted,fontSize=12.sp)
-  Row(verticalAlignment=Alignment.CenterVertically){Text("Modo demonstração",Modifier.weight(1f));Switch(demo,onDemoChange)}
+  Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Modo demonstração");Text("A integração Huawei real ainda não está habilitada.",color=Muted,fontSize=12.sp)};Switch(checked=true,onCheckedChange={},enabled=false)}
   Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Testar conexão — integração pendente")}
  }
 }
