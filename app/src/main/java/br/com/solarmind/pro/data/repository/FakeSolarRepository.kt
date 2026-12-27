@@ -22,6 +22,7 @@ class FakeSolarRepository @Inject constructor() : SolarRepository {
             MonthlyEnergy("Jun",612.8,281.0,351.5,428.6)
         )
     )
+    fun snapshot(): SolarSnapshot = demo
     override fun observeSnapshot(): Flow<SolarSnapshot> = flowOf(demo)
     override suspend fun refresh(): Result<SolarSnapshot> = Result.success(demo)
 }
