@@ -25,7 +25,7 @@ class RoomSolarRepository @Inject constructor(
                 if (dao.observeSnapshot().first() == null) {
                     val demo = demoRepository.snapshot()
                     dao.saveSnapshot(demo.toEntity())
-                    dao.saveMonthlyHistory(demo.monthly.mapIndexed { index, row ->
+                    dao.replaceMonthlyHistory(demo.monthly.mapIndexed { index, row ->
                         row.toEntity(year = 2026, month = index + 1)
                     })
                 }
@@ -34,7 +34,7 @@ class RoomSolarRepository @Inject constructor(
     override suspend fun refresh(): Result<SolarSnapshot> = runCatching {
         val snapshot = demoRepository.refresh().getOrThrow()
         dao.saveSnapshot(snapshot.toEntity())
-        dao.saveMonthlyHistory(snapshot.monthly.mapIndexed { index, row ->
+        dao.replaceMonthlyHistory(snapshot.monthly.mapIndexed { index, row ->
             row.toEntity(year = 2026, month = index + 1)
         })
         snapshot
