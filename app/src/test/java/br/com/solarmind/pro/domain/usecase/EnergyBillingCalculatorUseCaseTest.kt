@@ -66,4 +66,53 @@ class EnergyBillingCalculatorUseCaseTest {
             )
         }
     }
+
+    @Test fun nanAndInfiniteEnergyValuesAreRejected() {
+        listOf(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY).forEach { invalid ->
+            assertThrows(IllegalArgumentException::class.java) {
+                calculator.calculate(
+                    MonthlyBillingInput(2026, 100.0, 50.0, invalid, 0.0, 100.0),
+                    TariffConfig()
+                )
+            }
+        }
+    }
+
+    @Test fun injectedEnergyCannotExceedGeneration() {
+        assertThrows(IllegalArgumentException::class.java) {
+            calculator.calculate(
+                MonthlyBillingInput(2026, 100.0, 101.0, 50.0, 0.0, 150.0),
+                TariffConfig()
+            )
+        }
+    }
+
+    @Test fun taxRatesOutsideZeroToOneHundredAreRejected() {
+        listOf(-0.01, 100.01, Double.NaN).forEach { invalid ->
+            assertThrows(IllegalArgumentException::class.java) {
+                calculator.calculate(
+                    MonthlyBillingInput(2026, 100.0, 50.0, 50.0, 0.0, 100.0),
+                    TariffConfig(icmsPercent = invalid)
+                )
+            }
+        }
+    }
+
+    @Test fun negativeFixedAvailabilityIsRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            calculator.calculate(
+                MonthlyBillingInput(2026, 100.0, 50.0, 50.0, 0.0, 100.0),
+                TariffConfig(fixedAvailabilityBrl = -1.0)
+            )
+        }
+    }
+
+    @Test fun invalidReferenceYearIsRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            calculator.calculate(
+                MonthlyBillingInput(1800, 100.0, 50.0, 50.0, 0.0, 100.0),
+                TariffConfig()
+            )
+        }
+    }
 }
