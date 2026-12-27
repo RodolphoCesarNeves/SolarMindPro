@@ -20,9 +20,38 @@ class EnergyBillingCalculatorUseCase {
         }
 
     fun calculate(input: MonthlyBillingInput, tariff: TariffConfig): BillingResult {
-        require(listOf(input.generationKwh, input.injectedKwh, input.gridConsumptionKwh,
-            input.previousCreditsKwh, input.totalConsumptionKwh).all { it >= 0.0 })
-        require(listOf(tariff.teBrlKwh, tariff.tusdBrlKwh, tariff.fioBBrlKwh).all { it >= 0.0 })
+        require(input.year in 2000..2100) { "Ano de referência inválido." }
+
+        val energyInputs = listOf(
+            input.generationKwh, input.injectedKwh, input.gridConsumptionKwh,
+            input.previousCreditsKwh, input.totalConsumptionKwh
+        )
+        require(energyInputs.all { it.isFinite() && it >= 0.0 }) {
+            "Os valores de energia devem ser finitos e não negativos."
+        }
+        require(input.injectedKwh <= input.generationKwh) {
+            "A energia injetada não pode superar a geração informada."
+        }
+
+        val tariffValues = listOf(
+            tariff.teBrlKwh, tariff.tusdBrlKwh, tariff.fioBBrlKwh,
+            tariff.cipBrl, tariff.additionalFlagBrlKwh
+        )
+        require(tariffValues.all { it.isFinite() && it >= 0.0 }) {
+            "Tarifas, bandeiras e CIP devem ser finitos e não negativos."
+        }
+        require(listOf(tariff.icmsPercent, tariff.pisPercent, tariff.cofinsPercent)
+            .all { it.isFinite() && it in 0.0..100.0 }) {
+            "As alíquotas de tributos devem estar entre 0% e 100%."
+        }
+        require(tariff.fixedAvailabilityBrl == null ||
+            (tariff.fixedAvailabilityBrl.isFinite() && tariff.fixedAvailabilityBrl >= 0.0)) {
+            "O custo fixo de disponibilidade deve ser finito e não negativo."
+        }
+        require(tariff.art17BrlKwh == null ||
+            (tariff.art17BrlKwh.isFinite() && tariff.art17BrlKwh >= 0.0)) {
+            "O componente do art. 17 deve ser finito e não negativo."
+        }
 
         // Autoconsumo simultâneo: geração que não foi injetada na rede.
         val selfUse = max(0.0, input.generationKwh - input.injectedKwh)
