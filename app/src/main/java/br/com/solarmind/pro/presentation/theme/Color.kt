@@ -1,0 +1,15 @@
+package br.com.solarmind.pro.presentation.theme
+import androidx.compose.ui.graphics.Color
+val SolarGreen = Color(0xFF10B981)
+val SolarNeon = Color(0xFF00E676)
+val SolarAmber = Color(0xFFF59E0B)
+val SolarCyan = Color(0xFF0EA5E9)
+val SolarCoral = Color(0xFFF43F5E)
+val SolarViolet = Color(0xFF8B5CF6)
+val DarkBackground = Color(0xFF0B0F19)
+val DarkSurface = Color(0xFF131A2B)
+val DarkSurfaceVariant = Color(0xFF1B263B)
+val LightBackground = Color(0xFFF4F6FA)
+val LightSurface = Color(0xFFFFFFFF)
+val Ink = Color(0xFF172033)
+val Muted = Color(0xFF8B95A7)
