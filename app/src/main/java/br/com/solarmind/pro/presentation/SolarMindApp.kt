@@ -50,7 +50,7 @@ fun SolarMindApp(vm:DashboardViewModel=hiltViewModel()){
   Scaffold(containerColor=MaterialTheme.colorScheme.background,bottomBar={
    NavigationBar{
     val icons=listOf(Icons.Default.Home,Icons.Default.Insights,Icons.Default.ElectricMeter,Icons.Default.Settings)
-    labels.forEachIndexed{i,label->NavigationBarItem(selected==i,{selected=i},{Icon(icons[i],label)},{Text(label)})}
+    labels.forEachIndexed { i, label -> NavigationBarItem(selected = selected == i, onClick = { selected = i }, icon = { Icon(icons[i], label) }, label = { Text(label) }) }
    }
   }){padding->
    when(selected){
