@@ -1,7 +1,6 @@
 package br.com.solarmind.pro.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.Index
 
 @Entity(tableName="solar_snapshots")
 data class SolarSnapshotEntity(
@@ -12,7 +11,7 @@ data class SolarSnapshotEntity(
  val creditBalanceKwh:Double, val estimatedSavingsBrl:Double,
  val temperatureC:Double, val capturedAtEpochMillis:Long
 )
-@Entity(tableName="monthly_energy", indices=[Index(value=["year","month"], unique=true)])
+@Entity(tableName="monthly_energy")
 data class MonthlyEnergyEntity(
  @PrimaryKey(autoGenerate=true) val id:Long=0,
  val year:Int, val month:Int, val generationKwh:Double,
