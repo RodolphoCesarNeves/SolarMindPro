@@ -125,7 +125,7 @@ private fun DashboardScreen(data:SolarSnapshot?,demo:Boolean,modifier:Modifier=M
   item{Text("A série demonstrativa é ilustrativa. Gráficos comparativos avançados serão adicionados após validação da persistência histórica.",color=Muted)}
  }
 }
-@Composable private fun BillingScreen(modifier:Modifier=Modifier){
+@Composable private fun BillingPlaceholderScreen(modifier:Modifier=Modifier){
  Column(modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   Text("Fatura & Fio B",fontSize=25.sp,fontWeight=FontWeight.Bold);Text("Auditoria energética",color=Muted)
   MetricCard("REGRA DE TRANSIÇÃO · 2026","60% do Fio B",SolarCoral,Modifier.fillMaxWidth())
