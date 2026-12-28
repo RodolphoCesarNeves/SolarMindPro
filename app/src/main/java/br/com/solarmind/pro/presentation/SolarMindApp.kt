@@ -160,20 +160,21 @@ private fun DashboardScreen(data:SolarSnapshot?,demo:Boolean,modifier:Modifier=M
  }
 }
 @Composable private fun SettingsScreen(demo:Boolean,dark:Boolean,onDemoChange:(Boolean)->Unit,onDarkChange:(Boolean)->Unit,modifier:Modifier=Modifier){
- var baseUrl by remember{mutableStateOf("https://la5.fusionsolar.huawei.com/")}
- var username by remember{mutableStateOf("")}
- var systemCode by remember{mutableStateOf("")}
  Column(modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   Text("Configurações",fontSize=25.sp,fontWeight=FontWeight.Bold)
   Text("Aparência",fontWeight=FontWeight.SemiBold)
   Row(verticalAlignment=Alignment.CenterVertically){Text("Tema escuro",Modifier.weight(1f));Switch(dark,onDarkChange)}
   Divider()
-  Text("Huawei FusionSolar Northbound",fontWeight=FontWeight.SemiBold)
-  OutlinedTextField(value=baseUrl,onValueChange={baseUrl=it},label={Text("URL base")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-  OutlinedTextField(value=username,onValueChange={username=it},label={Text("Usuário Northbound")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-  OutlinedTextField(value=systemCode,onValueChange={systemCode=it},label={Text("SystemCode / senha de API")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-  Text("Não salve credenciais no Git. O fluxo de autenticação segura e teste real de conexão ainda não está habilitado nesta versão.",color=Muted,fontSize=12.sp)
-  Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Modo demonstração");Text("A integração Huawei real ainda não está habilitada.",color=Muted,fontSize=12.sp)};Switch(checked=true,onCheckedChange={},enabled=false)}
-  Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Testar conexão — integração pendente")}
+  Text("Conexão local Huawei",fontWeight=FontWeight.SemiBold)
+  Text("O aplicativo será conectado diretamente à rede Wi-Fi emitida pelo inversor. A configuração de rede, autenticação local e leitura de dados ainda está em desenvolvimento.",color=Muted)
+  Card {
+   Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+    Text("Parâmetros de diagnóstico",fontWeight=FontWeight.SemiBold)
+    Text("Endereço local esperado: 192.168.200.1",color=Muted)
+    Text("Porta de comunicação: será validada conforme o firmware do equipamento.",color=Muted)
+    Text("Nenhuma credencial é solicitada ou armazenada nesta versão.",color=Muted)
+   }
+  }
+  AssistChip(onClick={},label={Text("INTEGRAÇÃO LOCAL PENDENTE")})
  }
 }
