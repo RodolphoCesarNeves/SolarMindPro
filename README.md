@@ -21,9 +21,9 @@ Aplicativo Android nativo para monitoramento fotovoltaico residencial e auditori
 
 ## Fluxo atual
 
-1. O modo demonstração apresenta dados fictícios e permanece claramente identificado.
-2. O dashboard observa o repositório Room e mantém o último snapshot disponível offline.
-3. A tela de análises exibe a série mensal demonstrativa.
+1. O dashboard observa exclusivamente snapshots persistidos no Room; sem leitura real, apresenta estado vazio e não inventa métricas.
+2. O histórico de análises só exibe registros persistidos. Não há preenchimento automático de séries mensais fictícias.
+3. A integração local com o inversor Huawei ainda não está habilitada; a tela informa essa limitação sem simular conexão.
 4. O motor de faturamento calcula autoconsumo, compensação limitada ao consumo da rede, créditos remanescentes, Fio B estimado, piso de disponibilidade, tributos parametrizados e economia estimada.
 5. As validações do motor rejeitam valores não finitos/negativos, injeção maior que geração, alíquotas fora de 0–100% e valores fixos inválidos.
 
@@ -41,7 +41,7 @@ A API Retrofit atual é um ponto de partida, não uma garantia de compatibilidad
 
 ## Persistência
 
-Room contém tabelas para snapshot, histórico mensal, faturas e configuração tarifária. O repositório Room atual persiste snapshot/histórico demonstrativos; o refresh ainda não consulta uma instalação Huawei real.
+Room contém tabelas para snapshot, histórico mensal, faturas e configuração tarifária. O repositório de produção não cria nem substitui dados por demonstrações: sem uma leitura persistida, retorna estado vazio. O refresh informa que a fonte Huawei local ainda não foi configurada.
 
 ## Build, testes e APK
 
@@ -49,7 +49,7 @@ O workflow `.github/workflows/android-ci.yml` executa `:app:testDebugUnitTest`, 
 
 ## Estado e próximos marcos
 
-Concluído: persistência offline do snapshot/histórico, binding Room no Hilt, identificação explícita dos dados demonstrativos e validação defensiva do motor de cálculo.
+Concluído: persistência Room, validação defensiva do motor de cálculo, ícone adaptativo SolarMind Pro e remoção do preenchimento automático com dados demonstrativos no fluxo de produção.
 
 Pendente: formulário de faturas/tarifas conectado ao Room, memória de cálculo detalhada na UI, integração Huawei autenticada e validada no tenant real, gráficos históricos avançados, testes instrumentados e build Release assinado.
 
