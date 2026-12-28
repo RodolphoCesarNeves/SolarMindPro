@@ -23,7 +23,7 @@ data class DailyEnergyEntity(
     val capturedAtEpochMillis: Long
 ) {
     init {
-        require(date.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) { "Date must use yyyy-MM-dd" }
+        require(runCatching { LocalDate.parse(date) }.isSuccess) { "Date must be a valid ISO calendar date" }
         require(source in ALLOWED_SOURCES) { "Unknown daily energy source" }
         require(generationKwh.isFinite() && generationKwh >= 0.0) { "Invalid generation" }
         require(injectedKwh.isFinite() && injectedKwh >= 0.0) { "Invalid injection" }
