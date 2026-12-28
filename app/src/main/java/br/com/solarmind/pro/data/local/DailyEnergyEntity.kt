@@ -3,6 +3,7 @@ package br.com.solarmind.pro.data.local
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.time.LocalDate
 
 /**
  * One daily aggregate. source must be INVERTER_LOCAL, MANUAL or ENERGISA_PDF.
