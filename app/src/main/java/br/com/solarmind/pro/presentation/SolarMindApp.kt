@@ -65,37 +65,56 @@ fun SolarMindApp(vm:DashboardViewModel=hiltViewModel()){
 
 @Composable
 private fun DashboardScreen(data:SolarSnapshot?,demo:Boolean,modifier:Modifier=Modifier){
+ if (data == null) {
+  Column(
+   modifier.fillMaxSize().padding(24.dp),
+   verticalArrangement=Arrangement.Center,
+   horizontalAlignment=Alignment.CenterHorizontally
+  ) {
+   Icon(Icons.Default.WbSunny, contentDescription=null, tint=SolarAmber, modifier=Modifier.size(64.dp))
+   Spacer(Modifier.height(18.dp))
+   Text("Nenhuma leitura real disponível",fontSize=21.sp,fontWeight=FontWeight.Bold)
+   Spacer(Modifier.height(8.dp))
+   Text(
+    "Conecte o celular à rede Wi-Fi do inversor Huawei e configure a conexão local para começar a receber dados. O aplicativo não exibirá números simulados.",
+    color=Muted
+   )
+   Spacer(Modifier.height(12.dp))
+   AssistChip(onClick={},label={Text("AGUARDANDO CONEXÃO LOCAL")})
+  }
+  return
+ }
  LazyColumn(modifier.fillMaxSize().padding(horizontal=18.dp),verticalArrangement=Arrangement.spacedBy(14.dp),contentPadding=PaddingValues(top=22.dp,bottom=24.dp)){
   item{Row(verticalAlignment=Alignment.CenterVertically){
-   Column(Modifier.weight(1f)){Text("SolarMind Pro",fontSize=27.sp,fontWeight=FontWeight.Bold);Text(data?.stationName ?: "Carregando usina...",color=Muted)}
-   AssistChip(onClick={},label={Text("DADOS DEMONSTRATIVOS")},leadingIcon={Icon(Icons.Default.Bolt,null)})
+   Column(Modifier.weight(1f)){Text("SolarMind Pro",fontSize=27.sp,fontWeight=FontWeight.Bold);Text(data.stationName,color=Muted)}
+   AssistChip(onClick={},label={Text("LEITURA PERSISTIDA")},leadingIcon={Icon(Icons.Default.Bolt,null)})
   }}
   item{Card(shape=RoundedCornerShape(24.dp)){Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
-   Text(if(data?.online==true)"● ONLINE" else "● OFFLINE",color=if(data?.online==true)SolarGreen else SolarCoral)
+   Text(if(data.online)"● ONLINE" else "● OFFLINE",color=if(data.online)SolarGreen else SolarCoral)
    Spacer(Modifier.height(14.dp))
    Box(contentAlignment=Alignment.Center,modifier=Modifier.size(190.dp)){
-    CircularProgressIndicator(progress={((data?.currentPowerKw?:0.0)/(data?.capacityKwp?:1.0)).toFloat().coerceIn(0f,1f)},modifier=Modifier.fillMaxSize(),strokeWidth=13.dp,trackColor=MaterialTheme.colorScheme.surfaceVariant,color=SolarGreen)
-    Column(horizontalAlignment=Alignment.CenterHorizontally){Text("%.2f".format(data?.currentPowerKw?:0.0),fontSize=34.sp,fontWeight=FontWeight.Bold);Text("kW de %.2f kWp".format(data?.capacityKwp?:0.0),color=Muted,fontSize=12.sp)}
+    CircularProgressIndicator(progress={(data.currentPowerKw/data.capacityKwp.coerceAtLeast(0.01)).toFloat().coerceIn(0f,1f)},modifier=Modifier.fillMaxSize(),strokeWidth=13.dp,trackColor=MaterialTheme.colorScheme.surfaceVariant,color=SolarGreen)
+    Column(horizontalAlignment=Alignment.CenterHorizontally){Text("%.2f".format(data.currentPowerKw),fontSize=34.sp,fontWeight=FontWeight.Bold);Text("kW de %.2f kWp".format(data.capacityKwp),color=Muted,fontSize=12.sp)}
    }
    Text("Potência instantânea",color=Muted,fontSize=12.sp)
   }}}
   item{Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
-   MetricCard("GERAÇÃO HOJE","%.1f kWh".format(data?.todayKwh?:0.0),SolarGreen,Modifier.weight(1f))
-   MetricCard("GERAÇÃO MÊS","%.1f kWh".format(data?.monthKwh?:0.0),SolarAmber,Modifier.weight(1f))
+   MetricCard("GERAÇÃO HOJE","%.1f kWh".format(data.todayKwh),SolarGreen,Modifier.weight(1f))
+   MetricCard("GERAÇÃO MÊS","%.1f kWh".format(data.monthKwh),SolarAmber,Modifier.weight(1f))
   }}
   item{Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
-   MetricCard("ECONOMIA ESTIMADA","R$ %.2f".format(data?.estimatedSavingsBrl?:0.0),SolarGreen,Modifier.weight(1f))
-   MetricCard("CRÉDITOS","%.1f kWh".format(data?.creditBalanceKwh?:0.0),SolarCyan,Modifier.weight(1f))
+   MetricCard("ECONOMIA REGISTRADA","R$ %.2f".format(data.estimatedSavingsBrl),SolarGreen,Modifier.weight(1f))
+   MetricCard("CRÉDITOS","%.1f kWh".format(data.creditBalanceKwh),SolarCyan,Modifier.weight(1f))
   }}
   item{Card{Column(Modifier.padding(18.dp)){
    Text("FLUXO DE ENERGIA",fontWeight=FontWeight.Bold);Spacer(Modifier.height(12.dp))
-   FlowLine("☀ Geração",data?.monthKwh?:0.0,SolarGreen)
-   FlowLine("⌂ Injetada na rede",data?.injectedKwh?:0.0,SolarCyan)
-   FlowLine("↘ Consumo da rede",data?.gridConsumptionKwh?:0.0,SolarCoral)
+   FlowLine("☀ Geração",data.monthKwh,SolarGreen)
+   FlowLine("⌂ Injetada na rede",data.injectedKwh,SolarCyan)
+   FlowLine("↘ Consumo da rede",data.gridConsumptionKwh,SolarCoral)
   }}}
   item{Card{Row(Modifier.padding(18.dp),verticalAlignment=Alignment.CenterVertically){
    Icon(Icons.Default.Bolt,null,tint=SolarAmber);Spacer(Modifier.width(12.dp))
-   Column{Text("Saúde do inversor",fontWeight=FontWeight.SemiBold);Text("Temperatura informada: %.1f °C".format(data?.temperatureC?:0.0),color=Muted,fontSize=12.sp)}
+   Column{Text("Saúde do inversor",fontWeight=FontWeight.SemiBold);Text("Temperatura informada: %.1f °C".format(data.temperatureC),color=Muted,fontSize=12.sp)}
   }}}
  }
 }
@@ -112,17 +131,25 @@ private fun DashboardScreen(data:SolarSnapshot?,demo:Boolean,modifier:Modifier=M
 @Composable private fun AnalyticsScreen(data:SolarSnapshot?,modifier:Modifier=Modifier){
  LazyColumn(modifier.fillMaxSize().padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   item{Text("Análises energéticas",fontSize=25.sp,fontWeight=FontWeight.Bold)}
-  item{Card{Column(Modifier.padding(18.dp)){
-   Text("Geração mensal",fontWeight=FontWeight.Bold);Spacer(Modifier.height(16.dp))
-   data?.monthly.orEmpty().forEach{m->
-    Row(verticalAlignment=Alignment.CenterVertically){
-     Text(m.month,Modifier.width(42.dp),color=Muted,fontSize=12.sp)
-     LinearProgressIndicator(progress={(m.generationKwh/700.0).toFloat().coerceIn(0f,1f)},modifier=Modifier.weight(1f).height(10.dp),color=SolarGreen)
-     Text("%.0f".format(m.generationKwh),Modifier.width(48.dp),fontSize=12.sp)
-    };Spacer(Modifier.height(10.dp))
-   }
-  }}}
-  item{Text("A série demonstrativa é ilustrativa. Gráficos comparativos avançados serão adicionados após validação da persistência histórica.",color=Muted)}
+  if (data == null || data.monthly.isEmpty()) {
+   item{Card{Column(Modifier.fillMaxWidth().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally){
+    Icon(Icons.Default.BarChart,contentDescription=null,tint=SolarAmber,modifier=Modifier.size(42.dp))
+    Spacer(Modifier.height(10.dp))
+    Text("Histórico ainda não disponível",fontWeight=FontWeight.SemiBold)
+    Text("Os gráficos serão preenchidos quando houver leituras reais do inversor ou registros manuais.",color=Muted)
+   }}}
+  } else {
+   item{Card{Column(Modifier.padding(18.dp)){
+    Text("Geração mensal registrada",fontWeight=FontWeight.Bold);Spacer(Modifier.height(16.dp))
+    data.monthly.forEach{m->
+     Row(verticalAlignment=Alignment.CenterVertically){
+      Text(m.month,Modifier.width(64.dp),color=Muted,fontSize=12.sp)
+      LinearProgressIndicator(progress={(m.generationKwh/data.monthly.maxOf { it.generationKwh }.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)},modifier=Modifier.weight(1f).height(10.dp),color=SolarGreen)
+      Text("%.0f".format(m.generationKwh),Modifier.width(48.dp),fontSize=12.sp)
+     };Spacer(Modifier.height(10.dp))
+    }
+   }}}
+  }
  }
 }
 @Composable private fun BillingPlaceholderScreen(modifier:Modifier=Modifier){
@@ -133,20 +160,21 @@ private fun DashboardScreen(data:SolarSnapshot?,demo:Boolean,modifier:Modifier=M
  }
 }
 @Composable private fun SettingsScreen(demo:Boolean,dark:Boolean,onDemoChange:(Boolean)->Unit,onDarkChange:(Boolean)->Unit,modifier:Modifier=Modifier){
- var baseUrl by remember{mutableStateOf("https://la5.fusionsolar.huawei.com/")}
- var username by remember{mutableStateOf("")}
- var systemCode by remember{mutableStateOf("")}
  Column(modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
   Text("Configurações",fontSize=25.sp,fontWeight=FontWeight.Bold)
   Text("Aparência",fontWeight=FontWeight.SemiBold)
   Row(verticalAlignment=Alignment.CenterVertically){Text("Tema escuro",Modifier.weight(1f));Switch(dark,onDarkChange)}
   Divider()
-  Text("Huawei FusionSolar Northbound",fontWeight=FontWeight.SemiBold)
-  OutlinedTextField(value=baseUrl,onValueChange={baseUrl=it},label={Text("URL base")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-  OutlinedTextField(value=username,onValueChange={username=it},label={Text("Usuário Northbound")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-  OutlinedTextField(value=systemCode,onValueChange={systemCode=it},label={Text("SystemCode / senha de API")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-  Text("Não salve credenciais no Git. O fluxo de autenticação segura e teste real de conexão ainda não está habilitado nesta versão.",color=Muted,fontSize=12.sp)
-  Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("Modo demonstração");Text("A integração Huawei real ainda não está habilitada.",color=Muted,fontSize=12.sp)};Switch(checked=true,onCheckedChange={},enabled=false)}
-  Button(onClick={},enabled=false,modifier=Modifier.fillMaxWidth()){Text("Testar conexão — integração pendente")}
+  Text("Conexão local Huawei",fontWeight=FontWeight.SemiBold)
+  Text("O aplicativo será conectado diretamente à rede Wi-Fi emitida pelo inversor. A configuração de rede, autenticação local e leitura de dados ainda está em desenvolvimento.",color=Muted)
+  Card {
+   Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+    Text("Parâmetros de diagnóstico",fontWeight=FontWeight.SemiBold)
+    Text("Endereço local esperado: 192.168.200.1",color=Muted)
+    Text("Porta de comunicação: será validada conforme o firmware do equipamento.",color=Muted)
+    Text("Nenhuma credencial é solicitada ou armazenada nesta versão.",color=Muted)
+   }
+  }
+  AssistChip(onClick={},label={Text("INTEGRAÇÃO LOCAL PENDENTE")})
  }
 }

@@ -6,39 +6,28 @@ import br.com.solarmind.pro.data.local.SolarSnapshotEntity
 import br.com.solarmind.pro.domain.model.MonthlyEnergy
 import br.com.solarmind.pro.domain.model.SolarSnapshot
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Repository de produção: só expõe leituras persistidas de uma fonte real.
+ * Não cria snapshots nem histórico de demonstração automaticamente.
+ */
 @Singleton
 class RoomSolarRepository @Inject constructor(
-    private val dao: SolarDao,
-    private val demoRepository: FakeSolarRepository
+    private val dao: SolarDao
 ) : SolarRepository {
 
-    override fun observeSnapshot(): Flow<SolarSnapshot> =
-        dao.observeSnapshot()
-            .map { entity -> entity?.toDomain(dao.observeMonthlyHistory().first()) ?: demoRepository.snapshot() }
-            .onStart {
-                if (dao.observeSnapshot().first() == null) {
-                    val demo = demoRepository.snapshot()
-                    dao.saveSnapshot(demo.toEntity())
-                    dao.replaceMonthlyHistory(demo.monthly.mapIndexed { index, row ->
-                        row.toEntity(year = 2026, month = index + 1)
-                    })
-                }
-            }
+    override fun observeSnapshot(): Flow<SolarSnapshot?> =
+        combine(dao.observeSnapshot(), dao.observeMonthlyHistory()) { entity, history ->
+            entity?.toDomain(history)
+        }
 
-    override suspend fun refresh(): Result<SolarSnapshot> = runCatching {
-        val snapshot = demoRepository.refresh().getOrThrow()
-        dao.saveSnapshot(snapshot.toEntity())
-        dao.replaceMonthlyHistory(snapshot.monthly.mapIndexed { index, row ->
-            row.toEntity(year = 2026, month = index + 1)
-        })
-        snapshot
-    }
+    override suspend fun refresh(): Result<SolarSnapshot?> =
+        Result.failure(IllegalStateException(
+            "Nenhuma fonte Huawei local foi configurada. Nenhum dado foi atualizado."
+        ))
 }
 
 internal fun SolarSnapshot.toEntity() = SolarSnapshotEntity(
