@@ -14,7 +14,7 @@ Aplicativo Android nativo para monitoramento fotovoltaico residencial e auditori
 
 - Kotlin, Android Gradle Plugin 8.9.1, JDK 17 e Android SDK 35.
 - Jetpack Compose + Material 3, MVVM/StateFlow e Hilt.
-- Room para snapshots, histórico mensal, faturas e configuração tarifária.
+- Room para snapshots, histórico diário e mensal, faturas e configuração tarifária.
 - Preferences DataStore para preferências; Retrofit/OkHttp para integração remota.
 - Clean Architecture: apresentação, domínio, dados, core e injeção de dependência.
 - JUnit, MockK e Coroutines Test para testes.
@@ -41,7 +41,7 @@ A API Retrofit atual é um ponto de partida, não uma garantia de compatibilidad
 
 ## Persistência
 
-Room contém tabelas para snapshot, histórico mensal, faturas e configuração tarifária. O repositório de produção não cria nem substitui dados por demonstrações: sem uma leitura persistida, retorna estado vazio. O refresh informa que a fonte Huawei local ainda não foi configurada.
+Room contém tabelas para snapshot, histórico diário, histórico mensal, faturas e configuração tarifária. A tabela diária registra data, origem (INVERTER_LOCAL, MANUAL ou ENERGISA_PDF), geração, injeção, consumo da rede opcional e horário de captura. A migração 1→2 preserva os dados existentes e cria índice único por data e origem. O repositório de produção não cria nem substitui dados por demonstrações: sem uma leitura persistida, retorna estado vazio. O refresh informa que a fonte Huawei local ainda não foi configurada.
 
 ## Build, testes e APK
 
